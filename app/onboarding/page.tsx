@@ -46,6 +46,12 @@ export default function Onboarding() {
           .single();
 
         if (profile && profile.preferences) {
+          // Redirect to home if already reserved and not in edit mode
+          if (!isEditMode && profile.reserved) {
+            router.replace('/?reserved=true');
+            return;
+          }
+
           const prefs = profile.preferences;
           // Parse region string "Do Si Gu Dong"
           if (prefs.region) {
