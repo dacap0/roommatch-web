@@ -11,6 +11,28 @@ export async function GET(request: Request) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      // Check if user is already reserved
+      const { data: { user } } = await supabase.auth.getUser()
+      
+      if (user) {
+        // 1. Check metadata (fast)
+        if (user.user_metadata?.reserved === true) {
+             return NextResponse.redirect(`${origin}/?reserved=true`)
+        }
+
+        // 2. Check DB (reliable)
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('reserved')
+          .eq('id', user.id)
+          .single()
+        
+        if (profile?.reserved) {
+            // Update metadata for next time if needed, but mainly just redirect
+            return NextResponse.redirect(`${origin}/?reserved=true`)
+        }
+      }
+
       return NextResponse.redirect(`${origin}${next}`)
     }
   }
