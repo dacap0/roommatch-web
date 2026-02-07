@@ -6,6 +6,8 @@ import { ChevronDown, Check } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import { KOREA_REGIONS } from './regions';
 
+export const dynamic = 'force-dynamic'; // 이 한 줄을 추가하세요!
+
 export default function Onboarding() {
   const router = useRouter();
   const searchParams = useSearchParams();
